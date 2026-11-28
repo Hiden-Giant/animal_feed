@@ -14,8 +14,15 @@ from datetime import date
 ROOT = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
 ITEMS = json.load(open(os.path.join(ROOT, 'data', 'ingredients.json'), encoding='utf-8'))
+SUPPLY = json.load(open(os.path.join(ROOT, 'data', 'supply.json'), encoding='utf-8'))
 GROUPS = ['단백질원', '에너지원', '섬유원', '광물질·완충']
-HERDS = [('한우 비육', '에너지원'), ('한우 번식우', '섬유원'), ('젖소 (착유우)', '에너지원'), ('TMR · TMF 제조', '전체')]
+# (분류 표시, 제목, 많이 쓰는 원료, 도감 링크 조건)
+HERDS = [('한우', '비육우', '파쇄옥수수 · 옥수수후레이크 · DDGS', '?group=에너지원'),
+         ('한우', '번식우', '비트펄프펠렛 · 소맥피 · 콘화이버펠렛', '?group=섬유원'),
+         ('젖소', '착유우', '면실 · 대두박 · 중조', '?group=에너지원'),
+         ('배합 공장', 'TMR · TMF 제조', '단백피 벌크 · DDGS 벌크 · 석회석', '?bulk=1')]
+STATUS_CLS = {'원활': 'ok', '보통': 'mid', '빠듯': 'tight'}
+BY_SLUG = {i['slug']: i for i in ITEMS}
 
 def e(s):
     return html.escape(str(s or ''), quote=True)
@@ -30,7 +37,9 @@ TEL_HREF = 'tel:' + TEL if TEL else '#quote'
 KAKAO_HREF = S.get('kakaoUrl') or '#quote'
 
 ICON_PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
-ICON_MENU = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+ICON_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+ICON_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+ICON_MENU ='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
 
 def ph(pre, img, label, cls=''):
     """사진 자리: assets/img/<img>.jpg 가 있으면 사진, 없으면 무늬 배경"""
@@ -42,8 +51,8 @@ def ph(pre, img, label, cls=''):
 def page(path, title, desc, body, current='', pre=''):
     tel_href = TEL_HREF if TEL else pre + 'index.html#quote'
     kakao = KAKAO_HREF if S.get('kakaoUrl') else pre + 'index.html#quote'
-    nav = [('catalog.html', '원료 도감', 'catalog'), ('news.html', '출고 소식', 'news'),
-           ('index.html#how', '공급 안내', 'how'), ('index.html#quote', '견적 요청', 'quote')]
+    nav = [('catalog.html', '원료 도감', 'catalog'), ('index.html#supply', '수급 현황', 'supply'),
+           ('news.html', '출고 소식', 'news'), ('index.html#how', '공급 안내', 'how')]
     nav_html = ''.join('<a href="%s%s"%s>%s</a>' % (pre, h, ' aria-current="page"' if k == current else '', n) for h, n, k in nav)
     canonical = S['domain'].rstrip('/') + '/' + path
     doc = f'''<!doctype html>
@@ -65,11 +74,18 @@ def page(path, title, desc, body, current='', pre=''):
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
+<div class="utility"><div class="wrap">
+<span>상담 {e(S['hours'])} · 샘플·시험성적서 먼저 보내드립니다</span>
+<span><a href="{tel_href}">전화 {e(S['phone'])}</a> | <a href="{kakao}">카카오톡 {e(S['kakao'])}</a></span>
+</div></div>
 <header class="site-header">
 <div class="wrap">
 <a class="logo" href="{pre}index.html"><b>{e(S['brand'])}</b><span>{e(S['tagline'])}</span></a>
 <nav class="nav" aria-label="주 메뉴">{nav_html}</nav>
-<a class="btn-call" href="{tel_href}">{ICON_PHONE}{e(S['phone'])}</a>
+<div class="header-actions">
+<a class="call-link" href="{tel_href}">{ICON_PHONE}{e(S['phone'])}</a>
+<a class="btn btn-primary btn-sm" href="{pre}index.html#quote">견적 요청</a>
+</div>
 <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false">{ICON_MENU}</button>
 </div>
 </header>
@@ -83,7 +99,7 @@ def page(path, title, desc, body, current='', pre=''):
 <span>{e(S['address'])} · 전화 {e(S['phone'])} · 팩스 {e(S['fax'])}</span>
 <span>이메일 <a href="mailto:{e(S['email'])}">{e(S['email'])}</a> · 상담 {e(S['hours'])}</span>
 <div class="links"><a href="{pre}privacy.html">개인정보처리방침</a><a href="{pre}catalog.html">원료 도감</a><a href="{pre}news.html">출고 소식</a></div>
-<span style="margin-top:10px;color:#8FA3B8">© {date.today().year} {e(S['brandEn'])}. All rights reserved.</span>
+<span class="copy">© {date.today().year} {e(S['brandEn'])}. All rights reserved.</span>
 </div>
 </footer>
 <nav class="mobile-bar" aria-label="빠른 연락">
@@ -105,9 +121,9 @@ def card(it, pre=''):
     return f'''<a class="card" href="{pre}products/{it['slug']}.html" data-group="{e(it['group'])}" data-bulk="{'1' if it['bulk'] else '0'}">
 {ph(pre, it['img'], it['name'])}
 <div class="card-body">
-<div class="card-title"><b>{e(it['name'])}</b><span class="tag tag-mint">{e(it['group'])}</span></div>
+<div class="card-title"><b>{e(it['name'])}</b><span class="tag tag-accent">{e(it['group'])}</span></div>
 <p>{t(it['short'])}</p>
-<div class="card-tags"><span class="tag tag-blue">{t(it['form'])}</span><span class="tag tag-blue">{t(it['pack'])}</span></div>
+<div class="card-tags"><span class="tag tag-soft">{t(it['form'])}</span><span class="tag tag-soft">{t(it['pack'])}</span></div>
 </div>
 </a>'''
 
@@ -117,6 +133,7 @@ def quote_form(pre=''):
 <label class="field">필요한 원료
 <select name="item">{opts}<option value="기타">기타 (상담 때 말씀해 주세요)</option></select>
 </label>
+<div class="field-row">
 <label class="field">대략 수량
 <input name="qty" type="text" placeholder="예: 포대 50개 / 벌크 10톤" autocomplete="off">
 <span class="err">수량을 적어 주세요.</span>
@@ -125,6 +142,7 @@ def quote_form(pre=''):
 <input name="region" type="text" placeholder="예: 경기 이천시" autocomplete="address-level2">
 <span class="err">지역을 적어 주세요.</span>
 </label>
+</div>
 <label class="field">연락처
 <input name="phone" type="tel" placeholder="휴대폰 번호" autocomplete="tel" inputmode="tel">
 <span class="err">휴대폰 번호를 확인해 주세요.</span>
@@ -138,11 +156,11 @@ NEWS = [
     dict(slug='2026-10-danbaekpi-bulk', tag='출고', photo='톤백 상차 중인 트럭', img='truck',
          title='[예시] 단백피 벌크 10톤, 경기 남부 한우농가로 출고',
          summary='이번 주 국산 단백피 입고분이 들어와 톤백으로 바로 출고했습니다. 함께 문의가 많았던 소맥피 수급 상황도 정리했습니다.'),
-    dict(slug='', tag='수급', photo='소맥피 포대 적재', img='', title='[예시] 이번 주 소맥피 수급 안내 — 대체 원료 함께 보세요'),
-    dict(slug='', tag='원료 이야기', photo='두 펠렛 나란히', img='', title='[예시] 비트펄프펠렛 vs 콘화이버펠렛, 어떻게 다를까'),
-    dict(slug='', tag='출고', photo='포대 팔레트 상차', img='', title='[예시] 비트펄프펠렛 포대 출고 — 충남 젖소 목장'),
+    dict(slug='', tag='수급', photo='소맥피 포대 적재', img='bag-stack', title='[예시] 이번 주 소맥피 수급 안내 — 대체 원료 함께 보세요'),
+    dict(slug='', tag='원료 이야기', photo='두 펠렛 나란히', img='two-pellets', title='[예시] 비트펄프펠렛 vs 콘화이버펠렛, 어떻게 다를까'),
+    dict(slug='', tag='출고', photo='포대 팔레트 상차', img='loading', title='[예시] 비트펄프펠렛 포대 출고 — 충남 젖소 목장'),
     dict(slug='', tag='원료 이야기', photo='DDGS 근접', img='ddgs', title='[예시] DDGS, 대두박 대신 얼마나 쓸 수 있을까'),
-    dict(slug='', tag='수급', photo='창고 재고', img='', title='[예시] 10월 원료 재고 현황'),
+    dict(slug='', tag='수급', photo='창고 재고', img='bag-stack', title='[예시] 10월 원료 재고 현황'),
 ]
 FEATURED = NEWS[0]
 POST_URL = 'news/%s.html' % FEATURED['slug']
@@ -151,60 +169,81 @@ def news_card(n, pre=''):
     href = pre + (POST_URL if n['slug'] else POST_URL)
     return f'''<a class="news-card" href="{href}" data-tag="{e(n['tag'])}">
 {ph(pre, n['img'], n['photo'])}
-<div class="body"><span class="tag tag-blue pill" style="align-self:flex-start">{e(n['tag'])}</span><b>{e(n['title'])}</b><small>[날짜]</small></div>
+<div class="body"><span class="tag tag-soft pill" style="align-self:flex-start">{e(n['tag'])}</span><b>{e(n['title'])}</b><small>[날짜]</small></div>
 </a>'''
 
 # ---------- 홈 ----------
+def supply_rows(pre=''):
+    rows = ''
+    for s in SUPPLY['items']:
+        it = BY_SLUG.get(s['slug'])
+        if not it:
+            continue
+        cls = STATUS_CLS.get(s['status'], 'mid')
+        rows += ('<li><a href="%sproducts/%s.html"><span class="name"><b>%s</b><small>%s</small></span>'
+                 '<span class="status %s"><i aria-hidden="true"></i>%s</span></a></li>') % (pre, it['slug'], e(it['name']), t(it['pack']), cls, e(s['status']))
+    return rows
+
 def build_home():
     feat = [i for i in ITEMS if i['slug'] in ('danbaekpi', 'soybean-meal', 'wheat-bran', 'ddgs', 'beet-pulp-pellet', 'corn-fiber-pellet', 'sesame-meal', 'whole-cottonseed')]
-    herds = ''.join('<a class="chip" href="catalog.html%s">%s</a>' % ('' if g == '전체' else '?group=' + g, h) for h, g in HERDS)
+    herds = ''.join(f'''<a class="herd-tile" href="catalog.html{q}"><small>{e(k)}</small><b>{e(ti)}</b><span>{e(ing)}</span><em>추천 원료 보기 {ICON_ARROW}</em></a>''' for k, ti, ing, q in HERDS)
+    chips = '<a class="chip" aria-pressed="true" href="catalog.html">전체 %d</a>' % len(ITEMS)
+    chips += ''.join('<a class="chip" href="catalog.html?group=%s">%s %d</a>' % (g, g, sum(1 for i in ITEMS if i['group'] == g)) for g in GROUPS)
     steps = [('전화·카톡 상담', '키우는 소와 지금 쓰는 배합을 알려주세요.'), ('샘플·성적서 확인', '필요하면 샘플과 시험성적서를 먼저 보내드립니다.'),
              ('견적 확정', '시세와 운임을 반영해 수량별 견적을 드립니다.'), ('농장 출고', '포대 또는 벌크로 농장까지 실어 드립니다.')]
-    steps_html = ''.join('<div class="step"><small>STEP %d</small><b>%s</b><span>%s</span></div>' % (n + 1, a, b) for n, (a, b) in enumerate(steps))
+    steps_html = ''.join('<div class="step%s"><div class="step-top"><span class="step-num">%d</span><small>STEP %d</small></div><b>%s</b><span>%s</span></div>' % (' last' if n == 3 else '', n + 1, n + 1, a, b) for n, (a, b) in enumerate(steps))
+    trust = ''.join('<li>%s%s</li>' % (ICON_CHECK, x) for x in ['샘플 먼저 발송', '로트별 시험성적서', '포대 20kg ~ 벌크 톤 단위'])
     body = f'''
 <section class="hero">
 <div class="wrap">
-<div>
-<span class="eyebrow">한우 · 젖소 · TMR · 자가배합</span>
-<h1>배합비는 농장이 정하고,<br>원료는 저희가 실어 갑니다</h1>
-<p class="lead">단백피, 대두박, 소맥피, DDGS부터 비트펄프·면실까지. 자가배합에 쓰는 단미사료를 포대와 벌크로 농장까지 공급합니다.</p>
+<div class="hero-text">
+<span class="eyebrow">한우 · 젖소 · TMR · 자가배합 농가 전용</span>
+<h1>배합비는 농장이 정하고,<br><span>원료는 저희가 실어 갑니다</span></h1>
+<p class="lead">단백피·대두박·소맥피·DDGS부터 비트펄프·면실까지. 자가배합에 쓰는 단미사료 {len(ITEMS)}종을 포대와 벌크로 농장까지 공급합니다.</p>
 <div class="actions"><a class="btn btn-primary" href="{TEL_HREF if TEL else '#quote'}">전화로 바로 상담</a><a class="btn btn-ghost" href="#quote">견적 요청하기</a></div>
-<p class="note">샘플과 시험성적서를 먼저 받아보고 결정하셔도 됩니다.</p>
+<ul class="trust">{trust}</ul>
 </div>
-<div class="hero-photos">
-{ph('', 'truck', '톤백 싣고 출고하는 트럭', 'big')}
-{ph('', 'danbaekpi', '단백피')}
-{ph('', 'beet', '비트펄프펠렛')}
+<div class="hero-side">
+{ph('', 'truck', '톤백 싣고 출고하는 트럭', 'hero-photo')}
+<div class="supply-board" id="supply">
+<div class="sb-head"><b>이번 주 수급 현황</b><small>{e(SUPPLY['updated'])}</small></div>
+<ul>{supply_rows()}</ul>
+<a class="sb-more" href="catalog.html">전체 {len(ITEMS)}종 수급·출고 일정 보기 {ICON_ARROW}</a>
+</div>
 </div>
 </div>
 </section>
 
-<section class="wrap" style="padding-bottom:64px">
-<div class="herd-bar"><strong>어떤 소를 키우세요?</strong>{herds}</div>
+<section class="herd-section">
+<div class="wrap">
+<div class="section-head"><div><h2 class="ink">어떤 소를 키우세요?</h2><p>축종을 고르시면 그 농가에서 많이 쓰는 원료부터 보여드립니다.</p></div></div>
+<div class="herd-grid">{herds}</div>
+</div>
 </section>
 
-<section class="wrap" style="padding-bottom:80px" id="catalog">
-<div class="section-head"><div><h2>원료 도감</h2><p>무엇을 대신할 수 있는지, 어떻게 쓰는지까지 한 장에 정리했습니다.</p></div><a class="more" href="catalog.html">전체 원료 {len(ITEMS)}종 보기 →</a></div>
+<section class="section wrap" id="catalog">
+<div class="section-head"><div><h2>원료 도감</h2><p>무엇을 대신할 수 있는지, 어떤 소에게 맞는지까지 원료마다 한 장에 정리했습니다.</p></div><a class="more" href="catalog.html">전체 원료 {len(ITEMS)}종 보기 {ICON_ARROW}</a></div>
+<div class="filter-row home-filters">{chips}</div>
 <div class="grid-cards">{''.join(card(i) for i in feat)}</div>
-<p style="margin-top:24px;font-size:14px;color:var(--muted)">첨가제(비타민·아미노산·구연산류)는 별도 문의로 안내합니다.</p>
+<p class="fine">첨가제(비타민·아미노산·구연산류)는 별도 문의로 안내합니다.</p>
 </section>
 
 <section class="band">
 <div class="wrap">
 <div><span class="num">01</span><h3>샘플부터 보내드립니다</h3><p>처음 쓰는 원료는 소가 잘 먹는지 먼저 확인하세요. 샘플을 보내드립니다.</p></div>
-<div><span class="num">02</span><h3>시험성적서를 같이 드립니다</h3><p>배합비를 짤 때 필요한 성분값, 원료별 성적서로 확인하실 수 있습니다.</p></div>
+<div><span class="num">02</span><h3>시험성적서를 같이 드립니다</h3><p>배합비를 짤 때 필요한 성분값을 로트별 공인 성적서로 확인하실 수 있습니다.</p></div>
 <div><span class="num">03</span><h3>포대도, 벌크도 됩니다</h3><p>20~25kg 포대부터 톤 단위 벌크까지, 농장 설비와 사용량에 맞춰 드립니다.</p></div>
 </div>
 </section>
 
 <section class="section wrap" id="how">
-<div class="section-head"><div><h2>주문은 이렇게 진행됩니다</h2></div></div>
+<div class="section-head"><div><h2>주문은 이렇게 진행됩니다</h2><p>상담부터 농장 도착까지 네 단계면 끝납니다.</p></div></div>
 <div class="steps">{steps_html}</div>
 </section>
 
 <section class="news-bg" id="news">
 <div class="wrap section">
-<div class="section-head"><div><h2>출고 소식</h2><p>오늘 어떤 원료가 어디로 나갔는지, 수급 상황과 함께 올립니다.</p></div><a class="more" href="news.html">소식 전체 보기 →</a></div>
+<div class="section-head"><div><h2>출고 소식</h2><p>오늘 어떤 원료가 어디로 나갔는지, 수급 상황과 함께 올립니다.</p></div><a class="more" href="news.html">소식 전체 보기 {ICON_ARROW}</a></div>
 <div class="news-grid">{''.join(news_card(n) for n in NEWS[:3])}</div>
 </div>
 </section>
@@ -213,13 +252,13 @@ def build_home():
 <div class="wrap">
 <div>
 <h2>간편 견적 요청</h2>
-<p style="color:var(--text-2)">네 칸만 적어주시면 담당자가 시세와 운임을 확인해 연락드립니다. 원료 가격은 시세에 따라 바뀌어 상담 후 안내합니다.</p>
-<div class="contact-lines">
-<a href="{TEL_HREF if TEL else '#quote'}">전화 {e(S['phone'])}</a>
-<a href="{KAKAO_HREF}">카카오톡 {e(S['kakao'])}</a>
-<a href="mailto:{e(S['email'])}" style="font-size:16px">{e(S['email'])}</a>
-</div>
-<p style="margin-top:14px;font-size:14px;color:var(--muted)">상담 시간 {e(S['hours'])}</p>
+<p class="quote-lead">네 칸만 적어주시면 담당자가 시세와 운임을 확인해 연락드립니다. 원료 가격은 시세에 따라 바뀌어 상담 후 안내합니다.</p>
+<dl class="contact-lines">
+<dt>전화</dt><dd><a class="big" href="{TEL_HREF if TEL else '#quote'}">{e(S['phone'])}</a></dd>
+<dt>카카오톡</dt><dd><a class="big" href="{KAKAO_HREF}">{e(S['kakao'])}</a></dd>
+<dt>이메일</dt><dd><a href="mailto:{e(S['email'])}">{e(S['email'])}</a></dd>
+</dl>
+<p class="fine">상담 시간 {e(S['hours'])}</p>
 </div>
 {quote_form()}
 </div>
@@ -250,18 +289,26 @@ def build_catalog():
 <p class="empty">조건에 맞는 원료가 없습니다. 필터를 바꿔 보세요.</p>
 </section>
 <section class="wrap" style="padding-bottom:80px">
-<div class="cta-box"><div><b>찾는 원료가 없나요?</b><span>목록에 없는 원료나 첨가제(비타민·아미노산·구연산류)도 문의하시면 수급 가능 여부를 알려드립니다.</span></div><a class="btn btn-mint" href="index.html#quote">원료 문의하기</a></div>
+<div class="cta-box"><div><b>찾는 원료가 없나요?</b><span>목록에 없는 원료나 첨가제(비타민·아미노산·구연산류)도 문의하시면 수급 가능 여부를 알려드립니다.</span></div><a class="btn btn-accent" href="index.html#quote">원료 문의하기</a></div>
 </section>'''
     return page('catalog.html', '원료 도감 — 자가배합 단미사료 %d종 | %s' % (len(ITEMS), S['brand']),
                 '단백질원·에너지원·섬유원·광물질 단미사료 %d종의 용도, 대체 원료, 포장 정보를 정리했습니다.' % len(ITEMS), body, 'catalog')
 
 # ---------- 상세 ----------
+def supply_badge(it):
+    s = next((x for x in SUPPLY['items'] if x['slug'] == it['slug']), None)
+    if not s:
+        return '<div class="supply-badge none"><i aria-hidden="true"></i><b>수급 상황</b><span>재고와 출고 일정은 상담 때 바로 확인해 드립니다.</span></div>'
+    cls = STATUS_CLS.get(s['status'], 'mid')
+    note = ('<span>%s</span>' % t(s['note'])) if s.get('note') else ''
+    return '<div class="supply-badge %s"><i aria-hidden="true"></i><b>이번 주 수급 %s</b>%s</div>' % (cls, e(s['status']), note)
+
 def build_product(it):
     pre = '../'
     same = [i for i in ITEMS if i['group'] == it['group'] and i['slug'] != it['slug']][:4]
     if len(same) < 4:
         same += [i for i in ITEMS if i not in same and i['slug'] != it['slug']][:4 - len(same)]
-    herd_tags = ''.join('<span class="tag tag-blue">%s</span>' % e(h.strip()) for h in re.split(r'[,，]', it['herds']) if h.strip())
+    herd_tags = ''.join('<span class="tag tag-soft">%s</span>' % e(h.strip()) for h in re.split(r'[,，]', it['herds']) if h.strip())
     note = ('<dt>구성</dt><dd>%s</dd>' % t(it['supplierNote'])) if it['supplierNote'] and '%' in it['supplierNote'] else ''
     sample = '' if it['group'] == '광물질·완충' else '<a class="btn btn-ghost btn-sm" href="%sindex.html?item=%s#quote">샘플 요청</a>' % (pre, e(it['name']))
     body = f'''
@@ -269,12 +316,13 @@ def build_product(it):
 <section class="detail"><div class="wrap">
 <div class="gallery">
 {ph(pre, it['img'], it['name'] + ' 대표 사진', 'main')}
-<div class="thumbs">{ph(pre, '', '손에 쥔 근접')}{ph(pre, '', '포대 외관')}{ph(pre, '', '상차 모습')}</div>
+<div class="thumbs">{ph(pre, 'hand' if it['slug'] == 'danbaekpi' else it['img'], '손에 쥔 근접')}{ph(pre, 'bag', '포대 외관')}{ph(pre, 'loading', '상차 모습')}</div>
 </div>
 <div class="detail-info">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag tag-mint">{e(it['group'])}</span>{herd_tags}</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag tag-accent">{e(it['group'])}</span>{herd_tags}</div>
 <h1>{e(it['name'])}</h1>
 <p class="desc">{t(it['what'])}</p>
+{supply_badge(it)}
 <dl class="spec">
 <dt>형태</dt><dd>{t(it['formFull'])}</dd>
 <dt>포장</dt><dd>{t(it['packFull'])} · 포대 중량 <span class="check">[확인]</span></dd>
@@ -285,7 +333,7 @@ def build_product(it):
 </dl>
 <div class="btn-row">
 <a class="btn btn-primary" href="{TEL_HREF if TEL else pre + 'index.html#quote'}">전화로 견적 받기</a>
-<a class="btn btn-mint" href="{pre}index.html?item={e(it['name'])}#quote">견적 요청서 쓰기</a>
+<a class="btn btn-accent" href="{pre}index.html?item={e(it['name'])}#quote">견적 요청서 쓰기</a>
 </div>
 <div class="btn-row">{sample}<a class="btn btn-ghost btn-sm" href="#coa">시험성적서 요청</a></div>
 </div>
@@ -318,7 +366,7 @@ def build_product(it):
 <div>
 <h2>시험성적서</h2>
 <p style="color:var(--text-2)">입고 로트마다 공인 시험기관의 성적서를 받아 둡니다. 거래 전에 해당 로트의 성적서를 PDF로 보내드립니다.</p>
-<div class="pills"><span class="tag tag-mint pill">로트별 발행</span><span class="tag tag-mint pill">PDF 즉시 발송</span><span class="tag tag-mint pill">성분 일반값 공개</span></div>
+<div class="pills"><span class="tag tag-accent pill">로트별 발행</span><span class="tag tag-accent pill">PDF 즉시 발송</span><span class="tag tag-accent pill">성분 일반값 공개</span></div>
 <a class="btn btn-primary" href="{pre}index.html?item={e(it['name'])}#quote">최신 로트 성적서 받기</a>
 </div>
 <div class="coa-stage"><div class="coa-doc" aria-label="시험성적서 견본 이미지">
@@ -358,7 +406,7 @@ def build_news():
 <section class="wrap" style="padding-top:28px">
 <a class="featured" href="{POST_URL}">
 {ph('', FEATURED['img'], FEATURED['photo'])}
-<div class="body"><span class="tag tag-mint pill" style="align-self:flex-start">{e(FEATURED['tag'])}</span><b>{e(FEATURED['title'])}</b><p>{e(FEATURED['summary'])}</p><small style="color:var(--muted)">[날짜]</small></div>
+<div class="body"><span class="tag tag-accent pill" style="align-self:flex-start">{e(FEATURED['tag'])}</span><b>{e(FEATURED['title'])}</b><p>{e(FEATURED['summary'])}</p><small style="color:var(--muted)">[날짜]</small></div>
 </a>
 </section>
 <section class="wrap" style="padding-top:24px;padding-bottom:80px">
@@ -377,7 +425,7 @@ def build_post():
     body = f'''
 <article class="post">
 <div class="crumb"><a href="{pre}index.html">홈</a> › <a href="{pre}news.html">출고 소식</a></div>
-<span class="tag tag-mint pill" style="align-self:flex-start">{e(n['tag'])}</span>
+<span class="tag tag-accent pill" style="align-self:flex-start">{e(n['tag'])}</span>
 <h1>{e(n['title'])}</h1>
 <div class="byline"><span>[날짜]</span><span>{e(S['brand'])} [담당자명]</span></div>
 {ph(pre, n['img'], '톤백 상차 중인 트럭 — 대표 사진', 'hero-img')}
@@ -395,7 +443,7 @@ def build_post():
 <a class="mini" href="{pre}products/danbaekpi.html">{ph(pre, 'danbaekpi', '')}<span><b>단백피</b><small>원료 도감에서 보기 →</small></span></a>
 <a class="mini" href="{pre}products/wheat-bran.html">{ph(pre, 'sobaekpi', '')}<span><b>소맥피</b><small>원료 도감에서 보기 →</small></span></a>
 </div>
-<div class="cta-box" style="margin-top:12px"><div><b style="font-size:20px">우리 농장에도 받아볼까요?</b><span>지역과 수량만 알려주시면 운임까지 계산해 드립니다.</span></div><a class="btn btn-mint" href="{pre}index.html?item=단백피#quote">견적 요청하기</a></div>
+<div class="cta-box" style="margin-top:12px"><div><b style="font-size:20px">우리 농장에도 받아볼까요?</b><span>지역과 수량만 알려주시면 운임까지 계산해 드립니다.</span></div><a class="btn btn-accent" href="{pre}index.html?item=단백피#quote">견적 요청하기</a></div>
 <nav class="prevnext" aria-label="이전·다음 글"><a href="{pre}news.html"><small>이전 글</small><b>[예시] 10월 원료 재고 현황</b></a><a href="{pre}news.html"><small>다음 글</small><b>[예시] 이번 주 소맥피 수급 안내</b></a></nav>
 </article>'''
     return page(POST_URL, '%s | %s 출고 소식' % (n['title'], S['brand']), n['summary'], body, 'news', pre)

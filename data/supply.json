@@ -1,0 +1,31 @@
+{
+  "_안내": "홈 첫 화면 '이번 주 수급 현황' 보드와 원료 상세 페이지의 수급 표시에 쓰입니다. status는 원활 / 보통 / 빠듯 중 하나. 바꾼 뒤 build.py를 다시 실행하세요.",
+  "updated": "[예시] 매주 월요일 갱신",
+  "items": [
+    {
+      "slug": "danbaekpi",
+      "status": "원활",
+      "note": "포대·벌크 모두 즉시 출고 가능"
+    },
+    {
+      "slug": "soybean-meal",
+      "status": "보통",
+      "note": ""
+    },
+    {
+      "slug": "wheat-bran",
+      "status": "빠듯",
+      "note": "대체 원료 함께 안내"
+    },
+    {
+      "slug": "ddgs",
+      "status": "원활",
+      "note": ""
+    },
+    {
+      "slug": "beet-pulp-pellet",
+      "status": "원활",
+      "note": ""
+    }
+  ]
+}
