@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /quote-done.html
-Sitemap: https://[도메인]/sitemap.xml
+Sitemap: https://animalfeed.vercel.app/sitemap.xml

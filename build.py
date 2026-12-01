@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-빅블루웨이브 사료원료 사이트 생성기
+곳간피드(운영: 주식회사 빅블루웨이브) 사료원료 사이트 생성기
 
 사용법:  python build.py
 - data/ingredients.json (원료 20종)과 data/site.json (회사 정보)을 읽어
@@ -95,11 +95,12 @@ def page(path, title, desc, body, current='', pre=''):
 <footer class="site-footer">
 <div class="wrap">
 <b>{e(S['brand'])}</b>
-<span>상호 {e(S['brand'])}({e(S['brandEn'])}) · 대표 {e(S['ceo'])} · 사업자등록번호 {e(S['bizNo'])} · {e(S['feedRegNo'])}</span>
+<span>{e(S['brand'])}는 {e(S['company'])}가 운영하는 사료원료 공급 브랜드입니다.</span>
+<span>상호 {e(S['company'])} · 대표 {e(S['ceo'])} · 사업자등록번호 {e(S['bizNo'])}{(' · 사료 등록번호 ' + e(S['feedRegNo'])) if S.get('feedRegNo') else ''}</span>
 <span>{e(S['address'])} · 전화 {e(S['phone'])} · 팩스 {e(S['fax'])}</span>
 <span>이메일 <a href="mailto:{e(S['email'])}">{e(S['email'])}</a> · 상담 {e(S['hours'])}</span>
 <div class="links"><a href="{pre}privacy.html">개인정보처리방침</a><a href="{pre}catalog.html">원료 도감</a><a href="{pre}news.html">출고 소식</a></div>
-<span class="copy">© {date.today().year} {e(S['brandEn'])}. All rights reserved.</span>
+<span class="copy">© {date.today().year} {e(S['company'])}. All rights reserved.</span>
 </div>
 </footer>
 <nav class="mobile-bar" aria-label="빠른 연락">
@@ -472,7 +473,7 @@ def build_privacy():
 <article class="doc">
 <h1>개인정보처리방침</h1>
 <p style="color:var(--muted)">아래는 초안입니다. 게시 전 실제 운영 방식에 맞게 검토해 주세요.</p>
-<h2>1. 수집 항목과 목적</h2><p>{e(S['brand'])}는 견적 상담을 위해 연락처(휴대폰 번호)와 농장 지역, 문의 원료·수량을 수집합니다.</p>
+<h2>1. 수집 항목과 목적</h2><p>{e(S['company'])}(이하 '회사')는 {e(S['brand'])} 사이트에서 견적 상담을 위해 연락처(휴대폰 번호)와 농장 지역, 문의 원료·수량을 수집합니다.</p>
 <h2>2. 보유 기간</h2><p>상담 완료 후 [보유 기간] 동안 보관하고 지체 없이 파기합니다. 거래가 성립한 경우 관련 법령에서 정한 기간 동안 보관합니다.</p>
 <h2>3. 제3자 제공</h2><p>수집한 정보는 운송 등 거래 이행에 필요한 경우를 제외하고 제3자에게 제공하지 않습니다.</p>
 <h2>4. 동의를 거부할 권리</h2><p>동의를 거부할 수 있으며, 이 경우 온라인 견적 접수가 어려우니 전화로 문의해 주세요.</p>
