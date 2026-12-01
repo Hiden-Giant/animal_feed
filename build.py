@@ -95,12 +95,9 @@ def page(path, title, desc, body, current='', pre=''):
 <footer class="site-footer">
 <div class="wrap">
 <b>{e(S['brand'])}</b>
-<span>{e(S['brand'])}는 {e(S['company'])}가 운영하는 사료원료 공급 브랜드입니다.</span>
-<span>상호 {e(S['company'])} · 대표 {e(S['ceo'])} · 사업자등록번호 {e(S['bizNo'])}{(' · 사료 등록번호 ' + e(S['feedRegNo'])) if S.get('feedRegNo') else ''}</span>
-<span>{e(S['address'])} · 전화 {e(S['phone'])} · 팩스 {e(S['fax'])}</span>
-<span>이메일 <a href="mailto:{e(S['email'])}">{e(S['email'])}</a> · 상담 {e(S['hours'])}</span>
+<span>전화 {e(S['phone'])} · 이메일 <a href="mailto:{e(S['email'])}">{e(S['email'])}</a> · 상담 {e(S['hours'])}</span>
 <div class="links"><a href="{pre}privacy.html">개인정보처리방침</a><a href="{pre}catalog.html">원료 도감</a><a href="{pre}news.html">출고 소식</a></div>
-<span class="copy">© {date.today().year} {e(S['company'])}. All rights reserved.</span>
+<p class="biz">운영 {e(S['company'])} · 대표 {e(S['ceo'])} · 사업자등록번호 {e(S['bizNo'])}{(' · 사료 등록번호 ' + e(S['feedRegNo'])) if S.get('feedRegNo') else ''} · {e(S['address'])}{(' · 팩스 ' + e(S['fax'])) if S.get('fax') and not S['fax'].startswith('[') else ''}<br>© {date.today().year} {e(S['company'])}</p>
 </div>
 </footer>
 <nav class="mobile-bar" aria-label="빠른 연락">
