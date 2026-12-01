@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-곳간피드(운영: 주식회사 빅블루웨이브) 사료원료 사이트 생성기
+사료나라(운영: 주식회사 빅블루웨이브) 사료원료 사이트 생성기
 
 사용법:  python build.py
 - data/ingredients.json (원료 20종)과 data/site.json (회사 정보)을 읽어

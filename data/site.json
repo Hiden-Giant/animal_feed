@@ -1,7 +1,7 @@
 {
   "_안내": "사이트 전체에 들어가는 회사 정보입니다. brand는 사료 공급 사이트 이름, company는 사업자등록증의 상호입니다. 대괄호 값은 실제 정보로 바꾼 뒤 build.py를 다시 실행하세요. feedRegNo는 사료 제조·수입업 등록을 하면 적고, 없으면 비워 두세요(비우면 표시하지 않음).",
-  "brand": "곳간피드",
-  "brandEn": "GotganFeed",
+  "brand": "사료나라",
+  "brandEn": "SaryoNara",
   "tagline": "자가배합 사료원료 공급",
   "company": "주식회사 빅블루웨이브",
   "domain": "https://animalfeed.vercel.app",
