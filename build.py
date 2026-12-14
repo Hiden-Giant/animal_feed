@@ -34,7 +34,6 @@ def t(s):
 
 TEL = S.get('phoneTel') or ''
 TEL_HREF = 'tel:' + TEL if TEL else '#quote'
-KAKAO_HREF = S.get('kakaoUrl') or '#quote'
 
 ICON_PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
 ICON_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
@@ -50,7 +49,6 @@ def ph(pre, img, label, cls=''):
 
 def page(path, title, desc, body, current='', pre=''):
     tel_href = TEL_HREF if TEL else pre + 'index.html#quote'
-    kakao = KAKAO_HREF if S.get('kakaoUrl') else pre + 'index.html#quote'
     nav = [('catalog.html', '원료 도감', 'catalog'), ('index.html#supply', '수급 현황', 'supply'),
            ('news.html', '출고 소식', 'news'), ('index.html#how', '공급 안내', 'how')]
     nav_html = ''.join('<a href="%s%s"%s>%s</a>' % (pre, h, ' aria-current="page"' if k == current else '', n) for h, n, k in nav)
@@ -76,7 +74,7 @@ def page(path, title, desc, body, current='', pre=''):
 <a class="skip" href="#main">본문 바로가기</a>
 <div class="utility"><div class="wrap">
 <span>상담 {e(S['hours'])} · 샘플·시험성적서 먼저 보내드립니다</span>
-<span><a href="{tel_href}">전화 {e(S['phone'])}</a> | <a href="{kakao}">카카오톡 {e(S['kakao'])}</a></span>
+<span><a href="{tel_href}">전화 {e(S['phone'])}</a> | <a href="mailto:{e(S['email'])}">{e(S['email'])}</a></span>
 </div></div>
 <header class="site-header">
 <div class="wrap">
@@ -102,7 +100,6 @@ def page(path, title, desc, body, current='', pre=''):
 </footer>
 <nav class="mobile-bar" aria-label="빠른 연락">
 <a class="m1" href="{tel_href}">전화</a>
-<a class="m2" href="{kakao}">카톡 상담</a>
 <a class="m3" href="{pre}index.html#quote">견적 요청</a>
 </nav>
 <script src="{pre}assets/site-config.js"></script>
@@ -187,7 +184,7 @@ def build_home():
     herds = ''.join(f'''<a class="herd-tile" href="catalog.html{q}"><small>{e(k)}</small><b>{e(ti)}</b><span>{e(ing)}</span><em>추천 원료 보기 {ICON_ARROW}</em></a>''' for k, ti, ing, q in HERDS)
     chips = '<a class="chip" aria-pressed="true" href="catalog.html">전체 %d</a>' % len(ITEMS)
     chips += ''.join('<a class="chip" href="catalog.html?group=%s">%s %d</a>' % (g, g, sum(1 for i in ITEMS if i['group'] == g)) for g in GROUPS)
-    steps = [('전화·카톡 상담', '키우는 소와 지금 쓰는 배합을 알려주세요.'), ('샘플·성적서 확인', '필요하면 샘플과 시험성적서를 먼저 보내드립니다.'),
+    steps = [('전화·이메일 상담', '키우는 소와 지금 쓰는 배합을 알려주세요.'), ('샘플·성적서 확인', '필요하면 샘플과 시험성적서를 먼저 보내드립니다.'),
              ('견적 확정', '시세와 운임을 반영해 수량별 견적을 드립니다.'), ('농장 출고', '포대 또는 벌크로 농장까지 실어 드립니다.')]
     steps_html = ''.join('<div class="step%s"><div class="step-top"><span class="step-num">%d</span><small>STEP %d</small></div><b>%s</b><span>%s</span></div>' % (' last' if n == 3 else '', n + 1, n + 1, a, b) for n, (a, b) in enumerate(steps))
     trust = ''.join('<li>%s%s</li>' % (ICON_CHECK, x) for x in ['샘플 먼저 발송', '로트별 시험성적서', '포대 20kg ~ 벌크 톤 단위'])
@@ -253,7 +250,6 @@ def build_home():
 <p class="quote-lead">네 칸만 적어주시면 담당자가 시세와 운임을 확인해 연락드립니다. 원료 가격은 시세에 따라 바뀌어 상담 후 안내합니다.</p>
 <dl class="contact-lines">
 <dt>전화</dt><dd><a class="big" href="{TEL_HREF if TEL else '#quote'}">{e(S['phone'])}</a></dd>
-<dt>카카오톡</dt><dd><a class="big" href="{KAKAO_HREF}">{e(S['kakao'])}</a></dd>
 <dt>이메일</dt><dd><a href="mailto:{e(S['email'])}">{e(S['email'])}</a></dd>
 </dl>
 <p class="fine">상담 시간 {e(S['hours'])}</p>
