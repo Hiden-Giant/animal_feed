@@ -109,7 +109,7 @@ def page(path, title, desc, body, current='', pre=''):
 '''
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
-    open(full, 'w', encoding='utf-8').write(doc)
+    open(full, 'w', encoding='utf-8', newline='\n').write(doc)
     return path
 
 def card(it, pre=''):
@@ -141,6 +141,9 @@ def quote_form(pre=''):
 <label class="field">연락처
 <input name="phone" type="tel" placeholder="휴대폰 번호" autocomplete="tel" inputmode="tel">
 <span class="err">휴대폰 번호를 확인해 주세요.</span>
+</label>
+<label class="field">메모 <span class="opt">(선택)</span>
+<textarea name="memo" rows="3" maxlength="1000" placeholder="예: 희망 납기, 하차 조건, 통화 가능한 시간 등"></textarea>
 </label>
 <label class="agree"><input type="checkbox" name="agree"><span>견적 상담을 위한 개인정보(연락처·지역) 수집·이용에 동의합니다. <a href="{pre}privacy.html">자세히</a></span></label>
 <p class="form-msg" role="alert"></p>
@@ -452,7 +455,7 @@ def build_done():
 <p style="color:var(--text-2)">담당자가 시세와 운임을 확인해 남겨주신 번호로 연락드립니다. 상담 시간은 {e(S['hours'])}입니다.</p>
 </div>
 <div class="panel"><b style="font-size:17px">접수 내용</b>
-<dl><dt>접수번호</dt><dd data-f="id" style="font-weight:700">-</dd><dt>원료</dt><dd data-f="item">-</dd><dt>수량</dt><dd data-f="qty">-</dd><dt>농장 지역</dt><dd data-f="region">-</dd><dt>연락처</dt><dd data-f="phone">-</dd></dl>
+<dl><dt>접수번호</dt><dd data-f="id" style="font-weight:700">-</dd><dt>원료</dt><dd data-f="item">-</dd><dt>수량</dt><dd data-f="qty">-</dd><dt>농장 지역</dt><dd data-f="region">-</dd><dt>연락처</dt><dd data-f="phone">-</dd><dt data-memo-row hidden>메모</dt><dd data-f="memo" data-memo-row hidden style="white-space:pre-wrap"></dd></dl>
 </div>
 <div class="panel"><b style="font-size:17px">이후 진행</b>
 <div class="track"><div class="now"><small>지금</small><b>접수 완료</b></div><div><small>다음</small><b>담당자 전화</b></div><div><small>그다음</small><b>견적서 발송</b></div></div>
@@ -466,7 +469,7 @@ def build_privacy():
 <article class="doc">
 <h1>개인정보처리방침</h1>
 <p style="color:var(--muted)">아래는 초안입니다. 게시 전 실제 운영 방식에 맞게 검토해 주세요.</p>
-<h2>1. 수집 항목과 목적</h2><p>{e(S['company'])}(이하 '회사')는 {e(S['brand'])} 사이트에서 견적 상담을 위해 연락처(휴대폰 번호)와 농장 지역, 문의 원료·수량을 수집합니다.</p>
+<h2>1. 수집 항목과 목적</h2><p>{e(S['company'])}(이하 '회사')는 {e(S['brand'])} 사이트에서 견적 상담을 위해 연락처(휴대폰 번호)와 농장 지역, 문의 원료·수량, 메모에 적어 주신 내용을 수집합니다.</p>
 <h2>2. 보유 기간</h2><p>상담 완료 후 [보유 기간] 동안 보관하고 지체 없이 파기합니다. 거래가 성립한 경우 관련 법령에서 정한 기간 동안 보관합니다.</p>
 <h2>3. 제3자 제공</h2><p>수집한 정보는 운송 등 거래 이행에 필요한 경우를 제외하고 제3자에게 제공하지 않습니다.</p>
 <h2>4. 동의를 거부할 권리</h2><p>동의를 거부할 수 있으며, 이 경우 온라인 견적 접수가 어려우니 전화로 문의해 주세요.</p>
@@ -478,11 +481,11 @@ def build_privacy():
 def build_meta(paths):
     d = S['domain'].rstrip('/')
     urls = ''.join('<url><loc>%s/%s</loc></url>\n' % (e(d), p) for p in paths if p not in ('quote-done.html',))
-    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(
+    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
-    open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write('User-agent: *\nAllow: /\nDisallow: /quote-done.html\nSitemap: %s/sitemap.xml\n' % d)
+    open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write('User-agent: *\nAllow: /\nDisallow: /quote-done.html\nSitemap: %s/sitemap.xml\n' % d)
     cfg = {k: S.get(k, '') for k in ('quoteEndpoint', 'phone', 'email')}
-    open(os.path.join(ROOT, 'assets', 'site-config.js'), 'w', encoding='utf-8').write('window.SITE = %s;\n' % json.dumps(cfg, ensure_ascii=False))
+    open(os.path.join(ROOT, 'assets', 'site-config.js'), 'w', encoding='utf-8', newline='\n').write('window.SITE = %s;\n' % json.dumps(cfg, ensure_ascii=False))
 
 if __name__ == '__main__':
     paths = [build_home(), build_catalog()] + [build_product(i) for i in ITEMS] + [build_news(), build_post(), build_done(), build_privacy()]

@@ -169,8 +169,10 @@ p{margin:0}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{display:flex;flex-direction:column;gap:8px;font-weight:500;font-size:15px}
 .field input,.field select,.field textarea{font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;min-height:50px;color:var(--text)}
-.field input::placeholder{color:var(--muted)}
-.field input:focus,.field select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(59,107,47,.18)}
+.field textarea{min-height:96px;resize:vertical;line-height:1.5}
+.field .opt{color:var(--muted);font-weight:400}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(59,107,47,.18)}
 .field .err{display:none;color:#B42318;font-size:13px;font-weight:500}
 .field.invalid input,.field.invalid select{border-color:#B42318}
 .field.invalid .err{display:block}

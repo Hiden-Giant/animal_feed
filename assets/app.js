@@ -79,6 +79,7 @@
         qty: form.qty.value.trim(),
         region: form.region.value.trim(),
         phone: form.phone.value.trim(),
+        memo: form.memo ? form.memo.value.trim() : '',
         agree: form.agree.checked
       };
       var phoneOk = /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(d.phone.replace(/\s/g, ''));
@@ -93,6 +94,8 @@
         id: id, item: d.item, qty: d.qty, region: d.region,
         phone: d.phone.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, '$1-****-$3')
       }).toString();
+      // 메모는 주소창에 남기지 않고 완료 화면에서만 잠깐 보여 준다
+      try { sessionStorage.setItem('quoteMemo', d.memo); } catch (err) {}
 
       // 접수 주소가 설정되어 있으면 실제로 전송 (data/site.json 의 quoteEndpoint)
       if (cfg.quoteEndpoint) {
@@ -101,7 +104,7 @@
         fetch(cfg.quoteEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ id: id, item: d.item, qty: d.qty, region: d.region, phone: d.phone, page: location.href })
+          body: JSON.stringify({ id: id, item: d.item, qty: d.qty, region: d.region, phone: d.phone, memo: d.memo, page: location.href })
         }).then(function (r) {
           if (!r.ok) throw new Error(r.status);
           location.href = next;
@@ -124,5 +127,11 @@
       var el = done.querySelector('[data-f=' + k + ']');
       if (el && p.get(k)) el.textContent = p.get(k);
     });
+    var memo = '';
+    try { memo = sessionStorage.getItem('quoteMemo') || ''; sessionStorage.removeItem('quoteMemo'); } catch (err) {}
+    if (memo) {
+      done.querySelector('[data-f=memo]').textContent = memo;
+      Array.prototype.forEach.call(done.querySelectorAll('[data-memo-row]'), function (el) { el.hidden = false; });
+    }
   }
 })();
