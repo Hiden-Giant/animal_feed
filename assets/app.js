@@ -104,9 +104,19 @@
         fetch(cfg.quoteEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ id: id, item: d.item, qty: d.qty, region: d.region, phone: d.phone, memo: d.memo, page: location.href })
+          // 받는 이메일에서 읽기 쉽도록 항목 이름을 한글로 보낸다. _로 시작하는 값은 FormSubmit 설정.
+          body: JSON.stringify({
+            _subject: '[견적 요청] ' + d.item + ' · ' + d.region + ' (' + id + ')',
+            _template: 'table',
+            '접수번호': id, '원료': d.item, '수량': d.qty, '농장 지역': d.region,
+            '연락처': d.phone, '메모': d.memo || '(없음)', '보낸 페이지': location.href
+          })
         }).then(function (r) {
           if (!r.ok) throw new Error(r.status);
+          return r.json().catch(function () { return {}; });
+        }).then(function (res) {
+          // FormSubmit은 실패해도 200으로 답하고 success 값으로 알려 준다
+          if (String(res.success) === 'false') throw new Error(res.message);
           location.href = next;
         }).catch(function () {
           btn.disabled = false; btn.textContent = '견적 요청 보내기';
