@@ -118,7 +118,8 @@
           // FormSubmit은 실패해도 200으로 답하고 success 값으로 알려 준다
           if (String(res.success) === 'false') throw new Error(res.message);
           location.href = next;
-        }).catch(function () {
+        }).catch(function (err) {
+          if (window.console) console.warn('견적 전송 실패:', err && err.message);
           btn.disabled = false; btn.textContent = '견적 요청 보내기';
           msg.style.display = 'block';
           msg.textContent = '전송에 실패했습니다. 전화로 문의해 주세요.';
