@@ -56,6 +56,10 @@ Figma 시안의 "임시 이미지 (나중에 교체)" 영역에 같은 이름의
 
 홈 첫 화면의 "이번 주 수급 현황"과 원료 상세 페이지의 수급 표시는 `data/supply.json`에서 바꿉니다. 원료마다 `slug`(원료 주소 이름)와 `status`(원활 / 보통 / 빠듯), 필요하면 `note`(한 줄 메모)를 적고 `build.py`를 실행합니다. 지금 들어 있는 값은 `[예시]`입니다.
 
+## 링크 미리보기 이미지 · 파비콘 · 모바일용 사진
+
+`python tools/make_images.py`를 실행하면 링크를 보낼 때 뜨는 안내 이미지(`assets/og.jpg`), 파비콘(`favicon.ico`와 아이콘 2개), 휴대폰용으로 줄인 사진(`assets/img/sm/`)을 만듭니다. Pillow가 필요합니다(`pip install pillow`). 사진을 바꾸거나 `data/site.json`의 사이트 이름(`brand`, `brandEn`)·주소(`domain`)를 바꾼 뒤에는 이 스크립트와 `build.py`를 차례로 실행합니다.
+
 ## 견적 요청 접수
 
 폼을 제출하면 내용이 `data/site.json`의 `quoteEndpoint` 주소로 JSON(POST) 전송됩니다. 지금은 FormSubmit(`https://formsubmit.co/ajax/받는이메일`)을 써서 대표 이메일로 전달합니다. 받는 이메일을 처음 쓰거나 바꾸면, 첫 견적 요청 때 그 이메일로 오는 확인 메일의 활성화 링크를 한 번 눌러야 이후 요청이 전달됩니다. 주소를 바꾼 뒤에는 `build.py`를 실행합니다. `quoteEndpoint`를 비우면 전송 없이 완료 화면만 보여 줍니다.

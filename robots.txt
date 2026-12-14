@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /quote-done.html
-Sitemap: https://animalfeed.vercel.app/sitemap.xml
+Sitemap: https://www.feednara.com/sitemap.xml

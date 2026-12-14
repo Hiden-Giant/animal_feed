@@ -16,7 +16,7 @@
   --body:'IBM Plex Sans KR', system-ui, -apple-system, 'Malgun Gothic', sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--white);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 img{max-width:100%;display:block}
 a{color:var(--primary)} a:hover{color:var(--primary-dark)}
@@ -360,8 +360,30 @@ p{margin:0}
   .mobile-bar a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;font-weight:700;text-decoration:none}
   .mobile-bar .m1{background:var(--primary);color:#fff}
   .mobile-bar .m3{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  /* 손가락으로 누르기 쉬운 크기 */
+  .more,.sb-more{min-height:44px}
+  .site-footer .links{flex-wrap:wrap;gap:0 20px;margin-top:4px}
+  .site-footer .links a{display:inline-flex;align-items:center;min-height:44px}
+  .agree{padding:4px 0}
+  .agree input{width:24px;height:24px;margin-top:0}
+  /* 노치가 있는 휴대폰을 가로로 들었을 때 여백 */
+  .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  /* 가로로 넘기는 분류 버튼: 화면 끝까지 쓰고 스크롤바는 숨김 */
+  .home-filters{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .home-filters::-webkit-scrollbar{display:none}
 }
 @media (max-width: 520px){
   .steps{grid-template-columns:1fr}
-  .grid-cards{grid-template-columns:1fr}
+  .hero h1{font-size:30px}
+  .wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  .home-filters{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  /* 원료 카드: 사진을 왼쪽에 작게 두어 한 화면에 여러 개가 보이게 */
+  .grid-cards{grid-template-columns:1fr;gap:12px}
+  .grid-cards .card{flex-direction:row}
+  .grid-cards .card .ph{width:112px;height:auto;min-height:112px;flex-shrink:0}
+  .grid-cards .card .ph-label{display:none}
+  .grid-cards .card-body{padding:12px 14px;gap:6px;min-width:0}
+  .grid-cards .card-title{flex-wrap:wrap;gap:4px 8px}
+  .grid-cards .card-title b{font-size:17px}
+  .grid-cards .card-body p{font-size:14px;line-height:1.5}
 }

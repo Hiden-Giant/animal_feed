@@ -32,6 +32,8 @@ def t(s):
     out = e(s)
     return re.sub(r'\[(확인[^\]]*)\]', r'<span class="check">[\1]</span>', out)
 
+BRAND_FULL = (S['brand'] + ' ' + S.get('brandEn', '')).strip()   # 링크 미리보기에 쓰는 이름
+DOMAIN = S['domain'].rstrip('/')
 TEL = S.get('phoneTel') or ''
 TEL_HREF = 'tel:' + TEL if TEL else '#quote'
 
@@ -40,11 +42,16 @@ ICON_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 ICON_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 ICON_MENU ='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
 
-def ph(pre, img, label, cls=''):
-    """사진 자리: assets/img/<img>.jpg 가 있으면 사진, 없으면 무늬 배경"""
+def ph(pre, img, label, cls='', small=False):
+    """사진 자리: assets/img/<img>.jpg 가 있으면 사진, 없으면 무늬 배경.
+    assets/img/sm/ 에 줄인 사진이 있으면 화면 크기에 맞춰 골라 받게 한다 (tools/make_images.py)."""
     inner = ''
     if img:
-        inner = '<img src="%sassets/img/%s.jpg" alt="%s" loading="lazy">' % (pre, e(img), e(label))
+        srcset = ''
+        if os.path.exists(os.path.join(ROOT, 'assets', 'img', 'sm', img + '.jpg')):
+            sizes = '(max-width: 520px) 120px, 320px' if small else '(max-width: 900px) 100vw, 600px'
+            srcset = ' srcset="%sassets/img/sm/%s.jpg 640w, %sassets/img/%s.jpg 1264w" sizes="%s"' % (pre, e(img), pre, e(img), sizes)
+        inner = '<img src="%sassets/img/%s.jpg"%s alt="%s" loading="lazy" decoding="async">' % (pre, e(img), srcset, e(label))
     return '<div class="ph %s"><span class="ph-label">%s</span>%s</div>' % (cls, e(label), inner)
 
 def page(path, title, desc, body, current='', pre=''):
@@ -52,19 +59,31 @@ def page(path, title, desc, body, current='', pre=''):
     nav = [('catalog.html', '원료 도감', 'catalog'), ('index.html#supply', '수급 현황', 'supply'),
            ('news.html', '출고 소식', 'news'), ('index.html#how', '공급 안내', 'how')]
     nav_html = ''.join('<a href="%s%s"%s>%s</a>' % (pre, h, ' aria-current="page"' if k == current else '', n) for h, n, k in nav)
-    canonical = S['domain'].rstrip('/') + '/' + path
+    canonical = DOMAIN + '/' + ('' if path == 'index.html' else path)
     doc = f'''<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:site_name" content="{e(S['brand'])}">
+<meta property="og:site_name" content="{e(BRAND_FULL)}">
+<meta property="og:url" content="{e(canonical)}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="{e(DOMAIN)}/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(BRAND_FULL)} — {e(S['tagline'])}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3B6B2F">
+<meta name="apple-mobile-web-app-title" content="{e(S['brand'])}">
+<link rel="icon" href="{pre}favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="{pre}assets/icon-192.png">
+<link rel="apple-touch-icon" href="{pre}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -114,7 +133,7 @@ def page(path, title, desc, body, current='', pre=''):
 
 def card(it, pre=''):
     return f'''<a class="card" href="{pre}products/{it['slug']}.html" data-group="{e(it['group'])}" data-bulk="{'1' if it['bulk'] else '0'}">
-{ph(pre, it['img'], it['name'])}
+{ph(pre, it['img'], it['name'], small=True)}
 <div class="card-body">
 <div class="card-title"><b>{e(it['name'])}</b><span class="tag tag-accent">{e(it['group'])}</span></div>
 <p>{t(it['short'])}</p>
@@ -260,7 +279,7 @@ def build_home():
 {quote_form()}
 </div>
 </section>'''
-    return page('index.html', '%s | 자가배합 단미사료 공급 — 단백피·대두박·DDGS·비트펄프' % S['brand'],
+    return page('index.html', '%s | 자가배합 단미사료 공급 — 단백피·대두박·DDGS·비트펄프' % BRAND_FULL,
                 '한우·젖소 자가배합 농가를 위한 단미사료 공급. 단백피, 대두박, 소맥피, DDGS, 비트펄프펠렛 등 20종을 포대와 벌크로 농장까지 공급합니다.', body)
 
 # ---------- 도감 목록 ----------
@@ -480,7 +499,7 @@ def build_privacy():
 
 def build_meta(paths):
     d = S['domain'].rstrip('/')
-    urls = ''.join('<url><loc>%s/%s</loc></url>\n' % (e(d), p) for p in paths if p not in ('quote-done.html',))
+    urls = ''.join('<url><loc>%s/%s</loc></url>\n' % (e(d), '' if p == 'index.html' else p) for p in paths if p not in ('quote-done.html',))
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
     open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write('User-agent: *\nAllow: /\nDisallow: /quote-done.html\nSitemap: %s/sitemap.xml\n' % d)
