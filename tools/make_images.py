@@ -25,8 +25,8 @@ def font(size, bold=True):
 def make_og():
     W, H, split = 1200, 630, 640
     im = Image.new('RGB', (W, H), GREEN)
-    photo = Image.open(os.path.join(ROOT, 'assets', 'img', 'truck.jpg')).convert('RGB')
-    im.paste(ImageOps.fit(photo, (W - split, H), centering=(0.45, 0.5)), (split, 0))
+    photo = Image.open(os.path.join(ROOT, 'assets', 'img', 'danbaekpi.jpg')).convert('RGB')
+    im.paste(ImageOps.fit(photo, (W - split, H), centering=(0.5, 0.5)), (split, 0))
     d = ImageDraw.Draw(im)
     d.rectangle([split - 8, 0, split, H], fill=ACCENT)
     x = 64
