@@ -221,7 +221,7 @@ def build_home():
 <ul class="trust">{trust}</ul>
 </div>
 <div class="hero-side">
-{ph('', 'truck', '톤백 싣고 출고하는 트럭', 'hero-photo')}
+{ph('', 'hand', '손에 쥔 단백피 사료', 'hero-photo')}
 <div class="supply-board" id="supply">
 <div class="sb-head"><b>이번 주 수급 현황</b><small>{e(SUPPLY['updated'])}</small></div>
 <ul>{supply_rows()}</ul>

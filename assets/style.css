@@ -84,6 +84,7 @@ p{margin:0}
 .trust li{display:flex;align-items:center;gap:6px} .trust svg{color:var(--primary)}
 .hero-side{display:flex;flex-direction:column;gap:16px}
 .hero-photo{height:210px;border-radius:16px}
+.hero-photo img{object-position:center 45%}
 
 /* 이번 주 수급 현황 */
 .supply-board{background:var(--ink);color:#fff;border-radius:16px;padding:24px 28px 22px}
